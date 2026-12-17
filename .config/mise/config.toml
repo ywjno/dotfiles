@@ -1,19 +1,14 @@
 [tools]
 bat = "latest"
-bun = "latest"
 cargo-binstall = "latest"
 "github:rust-cross/cargo-zigbuild" = "latest"
 delta = "latest"
-deno = "latest"
 difftastic = "latest"
 eza = "latest"
 fd = "latest"
 fzf = "latest"
-"aqua:git/git" = "latest"
 go = "latest"
-gradle = "latest"
-java = "temurin-25"
-jj = "latest"
+java = "temurin"
 just = "latest"
 lazygit = "latest"
 maven = "latest"
@@ -21,17 +16,22 @@ neovim = "latest"
 node = "latest"
 python = "latest"
 ripgrep = "latest"
-rust = "latest"
+rtk = "latest"
 sd = "latest"
+skim = "latest"
 "github:rossmacarthur/sheldon" = "latest"
 uv = "latest"
+"github:zellij-org/zellij" = "latest"
 zig = "latest"
 zoxide = "latest"
+
+[settings.write_targets]
+tools = "{{ mise_config_dir }}/config.local.toml"
 
 [tasks."config:zsh"]
 description = "Config zshrc with sheldon"
 shell = "bash -c"
-run = """
+run = '''
 set -euo pipefail
 
 if [[ "${SHELL:-}" != */zsh ]]; then
@@ -60,4 +60,4 @@ if ! grep -qxF "$SHELDON_SNIPPET" "$ZSHRC"; then
 else
   echo "sheldon snippet already exists in $ZSHRC"
 fi
-"""
+'''

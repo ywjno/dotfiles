@@ -4,76 +4,74 @@ This repository contains my development environment configuration files. It curr
 
 ## Prerequisites
 
-Install [mise](https://mise.jdx.dev/getting-started.html) first.
+- [mise](https://mise.jdx.dev/getting-started.html) (recommended, to install the managed tools)
+- `curl` or `wget` on Linux / macOS / WSL, or PowerShell on Windows, for the setup scripts
 
-Recommended environments: Linux / macOS / WSL (the repository follows the `$HOME/.config` layout).
+Recommended environments: Linux / macOS / Windows (the repository follows the `$HOME/.config` layout).
 
 ## Repository Structure
 
 ```text
 .
-├── .gitconfig
-├── .config
-│   ├── lazygit/config.yml
-│   ├── mise/config.toml
-│   └── sheldon/plugins.toml
-└── scripts
-    ├── config-copy.ps1
-    └── config-copy.sh
+|-- .gitconfig
+|-- .config
+|   |-- lazygit/config.yml
+|   |-- mise/config.toml
+|   `-- sheldon/plugins.toml
+`-- scripts
+    |-- install.ps1
+    `-- install.sh
 ```
 
 - `.gitconfig`: Git aliases, diff/merge behavior, and `delta` settings
-- `.config/mise/config.toml`: tool versions and reusable tasks
+- `.config/mise/config.toml`: tool versions and tasks (including `config:zsh`)
 - `.config/sheldon/plugins.toml`: Zsh plugin definitions
 - `.config/lazygit/config.yml`: Lazygit settings (uses `difft` as external diff)
 
 ## Setup
 
-1. Clone the repository
-
-```sh
-git clone <your-repo-url> ~/dotfiles
-cd ~/dotfiles
-```
-
-2. Copy the configuration files to your home directory (choose one)
-
-The scripts back up existing files next to the originals using a fixed `.prefile` suffix plus timestamp rotation (for example, `config.toml.prefile`).
+The scripts download each file directly from GitHub raw URLs. They back up existing files next to the originals using a fixed `.prefile` suffix plus timestamp rotation (for example, `config.toml.prefile`).
 
 ### Linux / macOS (or WSL)
 
 ```sh
-./scripts/config-copy.sh
+# with curl
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/ywjno/dotfiles/master/scripts/install.sh)"
+
+# or with wget
+bash -c "$(wget -qO- https://raw.githubusercontent.com/ywjno/dotfiles/master/scripts/install.sh)"
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\config-copy.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "iwr -UseBasicParsing https://raw.githubusercontent.com/ywjno/dotfiles/master/scripts/install.ps1 | iex"
 ```
 
-3. Run commands after copying (optional but recommended)
+### Install tools and configure Zsh (optional but recommended)
 
 ```sh
 mise install
-mise tasks ls
 ```
 
-4. If you use `zsh` + `sheldon`, make sure `sheldon` is installed, then add this line to `~/.zshrc`
+If your login shell is `zsh`, add the sheldon initialization to `~/.zshrc` using the mise task (`sheldon` is installed by `mise install`):
 
 ```sh
-eval "$(sheldon source)"
+mise run config:zsh
 ```
+
+Or add `eval "$(sheldon source)"` to `~/.zshrc` manually.
 
 ## Common Maintenance Commands
 
 ```sh
 git config --file .gitconfig --list >/dev/null   # Validate .gitconfig
+bash -n scripts/install.sh                      # Validate Bash script syntax
 mise tasks ls                                    # Validate mise config parsing
-git diff --check                                 # Check whitespace/conflict markers
+git diff HEAD --check                            # Check whitespace/conflict markers (staged and unstaged)
 ```
 
 ## Notes
 
-- Before changing Lazygit config, make sure `difftastic` (command: `difft`) is installed.
+- `lazygit` uses `difftastic` (`difft`) as its external diff command, which is installed via `mise install`.
 - Do not commit tokens, private paths, or machine-specific usernames.

@@ -1,3 +1,8 @@
 git:
-  pagers:
-    - externalDiffCommand: difft --color=always
+  diffRenderers:
+    - type: extDiff
+      command: difft --color=always
+os:
+  editPreset: "vscode"
+promptToReturnFromSubprocess: false
+disableStartupPopups: true
